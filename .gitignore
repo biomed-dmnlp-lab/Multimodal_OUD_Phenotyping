@@ -1,0 +1,19 @@
+# ---- Patient data: keep the folder layout only ---------------------------
+/data/**
+!/data/**/
+!/data/**/.gitkeep
+
+# ---- Local-only artifacts (never pushed) ----------------------------------
+/results/
+/models/
+/logs/
+/doc/
+**/archive/
+/.vscode/
+
+# ---- Python / Jupyter -----------------------------------------------------
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+*.log
+*.pid

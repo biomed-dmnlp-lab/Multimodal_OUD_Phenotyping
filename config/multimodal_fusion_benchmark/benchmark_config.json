@@ -1,0 +1,39 @@
+{
+  "experiment": "09_multimodal_fusion_benchmark",
+  "random_state": 42,
+  "n_outer_folds": 5,
+  "n_inner_folds": 3,
+  "folds_sha256": "d937dabac45964fe1fddeb67d730658fb56e61bde2afb11e49244f80d7a3ef30",
+  "base_models": {
+    "structured_xgb": "results/01_structured_features_multiclass_baseline/oof_predictions.csv [model=XGBoost]",
+    "structured_lr": "results/01_structured_features_multiclass_baseline/oof_predictions.csv [model=LR]",
+    "notes_xgb": "results/03_multiclass_prediction_clinicalbert/oof_predictions.csv [strategy=full_attention, model=XGBoost]",
+    "M3_M4_reference": "results/05_multiclass_multimodal_fusion/oof_predictions.csv [model in M3, M4]"
+  },
+  "nested_text_crossfit": {
+    "stage1": {"epochs": 5, "batch_size": 1, "lr": 1e-5, "weight_decay": 1e-4, "dropout": 0.2,
+               "chunk_batch_size": 2, "max_notes_per_encounter": 16, "max_chunks_per_note": 16,
+               "precision": "bf16", "gradient_checkpointing": true},
+    "cache": {"chunk_batch_size": 16, "precision": "bf16"},
+    "attention": {"variant": "full_attention", "epochs": 30, "patience": 5, "batch_size": 16,
+                  "lr": 1e-4, "weight_decay": 1e-4, "hidden_dim": 128, "dropout": 0.2, "initial_gate": 0.05},
+    "early_stopping_subset": "original manifest inner_fold_outer_k == 0, restricted to outer-train minus nested validation fold"
+  },
+  "late_fusion": {
+    "L1_alpha_grid_step": 0.01,
+    "L2_ridge_lambda_grid": [0.001, 0.01, 0.1, 1.0, 10.0],
+    "L2_ridge_selection": "3-fold patient-grouped CV over the inner-OOF meta-features (log loss)",
+    "prob_clip": 1e-6
+  },
+  "neural": {
+    "n_trials": 50,
+    "max_epochs": 60,
+    "patience": 8,
+    "tune_objective": "Neg multiclass log loss (inner CV mean)",
+    "early_stopping_metric": "Neg multiclass log loss on inner validation",
+    "final_epochs": "median best epoch across the 3 inner folds of the best trial (same rule as 05 M3/M4)",
+    "class_weighting": "balanced CrossEntropy (same as 05)",
+    "N2_max_chunks": 256
+  },
+  "bootstrap": {"n": 2000, "unit": "patient (PATID)", "seed": 2026}
+}

@@ -1,0 +1,26 @@
+Classify this clinical encounter into exactly one category.
+
+A. Non-opioid-related:
+The encounter is not related to an opioid problem.
+
+B. Opioid-related, no current overdose:
+The encounter is related to an opioid problem but does not involve
+a current opioid overdose.
+
+C. Current opioid overdose, unintentional:
+The encounter involves a current opioid overdose described as
+unintentional or likely unintentional.
+
+D. Current opioid overdose, intentional:
+The encounter involves a current opioid overdose described as
+intentional or likely intentional.
+
+Use only the clinical documentation provided below.
+Select exactly one category.
+
+Clinical documentation:
+<<<
+{TEXT}
+>>>
+
+Answer with exactly one letter: A, B, C, or D.
